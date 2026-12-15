@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/fleet-disk-probe
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.fleetdiskprobe.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/fleet-disk-probe")
+  (:iri-base "https://itonami.cloud/ns/fleet-disk-probe#")
+
+  (class :fleet-disk-probe/ProbeMachine
+    (:extends [:kotoba/Resource])
+    (:implements [:fleet-disk-probe/DomainGovernedArtifact])
+    (:primary-key :fleet-disk-probe/entityId)
+    (:required [:fleet-disk-probe/entityId :fleet-disk-probe/hostname :fleet-disk-probe/lanAddress :fleet-disk-probe/orcaEnvironmentId :fleet-disk-probe/lastReportedAt :fleet-disk-probe/agentActive])
+    (:invariant "hostname AND lanAddress must be unique across all ProbeMachine instances.")
+    (:meaning "Ensures each probe machine is uniquely identified by hostname and LAN address within the fleet."))
+
+  (class :fleet-disk-probe/DiskReport
+    (:extends [:kotoba/Resource])
+    (:implements [:fleet-disk-probe/DomainGovernedArtifact])
+    (:primary-key :fleet-disk-probe/entityId)
+    (:required [:fleet-disk-probe/entityId :fleet-disk-probe/totalBytes :fleet-disk-probe/freeBytes :fleet-disk-probe/usedPercent :fleet-disk-probe/reportedAt :fleet-disk-probe/probeScriptVersion])
+    (:invariant "reportedAt must be within 3600 seconds of current time for a report to be considered fresh.")
+    (:meaning "Guarantees that disk reports are not stale beyond the 30-minute probe interval."))
+
+  (class :fleet-disk-probe/CollectorEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:fleet-disk-probe/DomainGovernedArtifact])
+    (:primary-key :fleet-disk-probe/entityId)
+    (:required [:fleet-disk-probe/entityId :fleet-disk-probe/endpointUrl :fleet-disk-probe/port :fleet-disk-probe/isReachable :fleet-disk-probe/lastSeenAt])
+    (:invariant "isReachable must be true for a ProbeMachine to successfully POST disk reports.")
+    (:meaning "Tracks whether the collector endpoint is reachable from the fleet LAN."))
+
+  (class :fleet-disk-probe/LaunchAgentDefinition
+    (:extends [:kotoba/Resource])
+    (:implements [:fleet-disk-probe/DomainGovernedArtifact])
+    (:primary-key :fleet-disk-probe/entityId)
+    (:required [:fleet-disk-probe/entityId :fleet-disk-probe/plistLabel :fleet-disk-probe/startIntervalSeconds :fleet-disk-probe/runAtLoad :fleet-disk-probe/scriptPath :fleet-disk-probe/installedAt])
+    (:invariant "minFreePercent must be greater than 0 and less than or equal to 100.")
+    (:meaning "Ensures disk policy thresholds are within valid percentage bounds."))
+
+  (class :fleet-disk-probe/DiskPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:fleet-disk-probe/DomainGovernedArtifact])
+    (:primary-key :fleet-disk-probe/entityId)
+    (:required [:fleet-disk-probe/entityId :fleet-disk-probe/policyName :fleet-disk-probe/minFreePercent :fleet-disk-probe/enforced])
+    (:invariant "Once resolved is true, a new PolicyViolation must be created rather than re-opening the existing one.")
+    (:meaning "Enforces that a resolved violation cannot be re-opened without a new detection."))
+
+  (class :fleet-disk-probe/PolicyViolation
+    (:extends [:kotoba/Resource])
+    (:implements [:fleet-disk-probe/DomainGovernedArtifact])
+    (:primary-key :fleet-disk-probe/entityId)
+    (:required [:fleet-disk-probe/entityId :fleet-disk-probe/detectedAt :fleet-disk-probe/freePercentAtDetection :fleet-disk-probe/resolved :fleet-disk-probe/severity])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record indicating a machine breached the minimum free disk policy."))
+
+  (relation :fleet-disk-probe/probeMachineReports
+    (:from :fleet-disk-probe/ProbeMachine)
+    (:to :fleet-disk-probe/DiskReport)
+    (:foreign-key :fleet-disk-probe/entityId))
+
+  (relation :fleet-disk-probe/probeMachineUsesAgent
+    (:from :fleet-disk-probe/ProbeMachine)
+    (:to :fleet-disk-probe/LaunchAgentDefinition)
+    (:foreign-key :fleet-disk-probe/entityId))
+
+  (relation :fleet-disk-probe/probeMachinePostsTo
+    (:from :fleet-disk-probe/ProbeMachine)
+    (:to :fleet-disk-probe/CollectorEndpoint)
+    (:foreign-key :fleet-disk-probe/entityId))
+
+  (relation :fleet-disk-probe/diskReportViolatesPolicy
+    (:from :fleet-disk-probe/DiskReport)
+    (:to :fleet-disk-probe/PolicyViolation)
+    (:foreign-key :fleet-disk-probe/entityId))
+
+  (relation :fleet-disk-probe/policyViolationOnMachine
+    (:from :fleet-disk-probe/PolicyViolation)
+    (:to :fleet-disk-probe/ProbeMachine)
+    (:foreign-key :fleet-disk-probe/entityId))
+
+  (action :fleet-disk-probe/register-probe-machine
+    (:target :fleet-disk-probe/ProbeMachine)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new macOS machine into the fleet disk probe ontology after install.sh completes."))
+
+  (action :fleet-disk-probe/ingest-disk-report
+    (:target :fleet-disk-probe/DiskReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new disk report received from a probe machine's POST to the collector."))
+
+  (action :fleet-disk-probe/evaluate-disk-policy
+    (:target :fleet-disk-probe/PolicyViolation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Check a disk report against the active disk policy and create a violation if the free threshold is breached."))
+
+  (action :fleet-disk-probe/resolve-policy-violation
+    (:target :fleet-disk-probe/PolicyViolation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a policy violation as resolved after disk space has been reclaimed."))
+
+  (action :fleet-disk-probe/deactivate-launch-agent
+    (:target :fleet-disk-probe/LaunchAgentDefinition)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Uninstall the LaunchAgent from a machine via uninstall.sh and mark the agent definition as inactive."))
+
+)
