@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-fleet-disk-probe-v1",
+  "ontologyApiName": "networkAwaiFleetDiskProbe",
+  "ontologySha256": "2bdd180185a81f56f56f227f239163daba9360f9c0255e4794637e7cab0474e7",
+  "ontologyMetadataSha256": "30f6b998f7b3d6558ee31b64610217ce028ef224b46823ff3f945da57eb69ed5",
+  "sdkTreeSha256": "94a0928fe576a02246a462d94aa07a75b6b792c640e0120bd46b90e84077a21c",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "c7f6f23bc179bee2cbd034afc65604fc7be1c90db06ad94813c48d880acd9186"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "0c5a64fa76a732874e4d4d8097850f77a5d166a86cd096e59cd80deea05d2b03"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "48d37ed5d0e587290e264265de8446b6c08f8703d0e22e67ea6a1871069645ef"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateLaunchAgent.ts",
+      "sha256": "8adf64bb8796396fc4f006583bb25bcbb9670ea95d99bf4dfdab1f237a7ccac5"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateDiskPolicy.ts",
+      "sha256": "02cfc1a86a6624e3872adf85eb731fb4198f148f74b97dd644f3ac5fe8fe5f7b"
+    },
+    {
+      "path": "sdk/ontology/actions/ingestDiskReport.ts",
+      "sha256": "7f5d780ca1ad33a9fb6ad955fcd8c353082d3f18dc5e4bae19f28859bd2c60d7"
+    },
+    {
+      "path": "sdk/ontology/actions/registerProbeMachine.ts",
+      "sha256": "1cf4e0aa9c184941638ba96ba03add9cd35e6b53e2fe30338fecfa6539247ee4"
+    },
+    {
+      "path": "sdk/ontology/actions/resolvePolicyViolation.ts",
+      "sha256": "5787c6809dfced2fbcfba4b3f3f1e1fdc766fad2815676187f25cb2f097adc41"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a3670285d753e6c50aec486985a7dccdbd6d826ec5e66934cf0b60798b7eb374"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "e78ade435e3eb1f295868795641a11f9b98211006b0d901dd8d5a4eef47e644d"
+    },
+    {
+      "path": "sdk/ontology/objects/CollectorEndpoint.ts",
+      "sha256": "04f38e2f039c6fa7a3f7374863672a8e0684d1c612c2a19e625c9f7eede79baa"
+    },
+    {
+      "path": "sdk/ontology/objects/DiskPolicy.ts",
+      "sha256": "abc43340ac8745712c3dd419fbd801271fb058cac6a3f48940fdc454400b7a65"
+    },
+    {
+      "path": "sdk/ontology/objects/DiskReport.ts",
+      "sha256": "e1a0efbf836507cfb288fc3f2566c1430d1ce1b84ab742460f46213b6bac8403"
+    },
+    {
+      "path": "sdk/ontology/objects/LaunchAgentDefinition.ts",
+      "sha256": "95c0f7781d6a83314cd1b56e6e5c088dc89c9de6753313fb7188b0776afd8cdd"
+    },
+    {
+      "path": "sdk/ontology/objects/PolicyViolation.ts",
+      "sha256": "bdc97b19c41b32709ebab345e452ea746f35309e30842910eaca2908f3b8c9ff"
+    },
+    {
+      "path": "sdk/ontology/objects/ProbeMachine.ts",
+      "sha256": "0285154b5597ac02ba84d8569227fe7759d4c5936a2e1961b05d51788922f68a"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
