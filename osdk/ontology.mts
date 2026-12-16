@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/fleet-disk-probe under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objProbeMachine = defineObject({
   apiName: "ProbeMachine",
   displayName: "Probe Machine",
   pluralDisplayName: "Probe Machines",
-  description: "A macOS host running the fleet-disk-probe LaunchAgent that reports disk usage.",
+  description: "A macOS machine registered with the fleet disk probe collector, running the LaunchAgent that reports disk usage every 30 minutes.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     hostname: str(),
-    lanAddress: str(),
     orcaEnvironmentId: str(),
+    collectorUrl: str(),
     lastReportedAt: ts(),
     agentActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,68 +155,24 @@ export const objDiskReport = defineObject({
   apiName: "DiskReport",
   displayName: "Disk Report",
   pluralDisplayName: "Disk Reports",
-  description: "A single 4-field JSON payload pushed by disk_probe.sh to the collector.",
+  description: "A single disk-space telemetry payload ingested from a probe machine, containing free-space metrics for /System/Volumes/Data.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    reportedAt: ts(),
     totalBytes: int(),
     freeBytes: int(),
-    usedPercent: dbl(),
-    reportedAt: ts(),
-    probeScriptVersion: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCollectorEndpoint = defineObject({
-  apiName: "CollectorEndpoint",
-  displayName: "Collector Endpoint",
-  pluralDisplayName: "Collector Endpoints",
-  description: "A LAN-reachable HTTP endpoint that receives disk probe POST requests.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    endpointUrl: str(),
-    port: int(),
-    isReachable: bool(),
-    lastSeenAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objLaunchAgentDefinition = defineObject({
-  apiName: "LaunchAgentDefinition",
-  displayName: "Launch Agent Definition",
-  pluralDisplayName: "Launch Agent Definitions",
-  description: "The plist configuration that schedules disk_probe.sh via macOS launchd.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    plistLabel: str(),
-    startIntervalSeconds: int(),
-    runAtLoad: bool(),
-    scriptPath: str(),
-    installedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    usedBytes: int(),
+    freePercent: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,7 +182,7 @@ export const objDiskPolicy = defineObject({
   apiName: "DiskPolicy",
   displayName: "Disk Policy",
   pluralDisplayName: "Disk Policys",
-  description: "A fleet-wide rule enforcing minimum free disk space.",
+  description: "A governance policy defining the minimum acceptable free-space threshold and enforcement mode for the fleet.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -187,11 +190,14 @@ export const objDiskPolicy = defineObject({
     entityId: str(),
     policyName: str(),
     minFreePercent: dbl(),
-    enforced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,20 +207,77 @@ export const objPolicyViolation = defineObject({
   apiName: "PolicyViolation",
   displayName: "Policy Violation",
   pluralDisplayName: "Policy Violations",
-  description: "A record indicating a machine breached the minimum free disk policy.",
+  description: "A recorded violation event when a probe machine's disk report falls below the configured policy threshold.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     detectedAt: ts(),
-    freePercentAtDetection: dbl(),
+    observedFreePercent: dbl(),
+    thresholdPercent: dbl(),
     resolved: bool(),
-    severity: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    resolutionNotes: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objLaunchAgentDefinition = defineObject({
+  apiName: "LaunchAgentDefinition",
+  displayName: "Launch Agent Definition",
+  pluralDisplayName: "Launch Agent Definitions",
+  description: "The macOS LaunchAgent plist definition that schedules periodic disk probe execution on a probe machine.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    label: str(),
+    startIntervalSeconds: int(),
+    runAtLoad: bool(),
+    scriptPath: str(),
+    loadedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCollectorEndpoint = defineObject({
+  apiName: "CollectorEndpoint",
+  displayName: "Collector Endpoint",
+  pluralDisplayName: "Collector Endpoints",
+  description: "A LAN collector endpoint that receives disk report POST requests from probe machines.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    endpointUrl: str(),
+    ingestedCount: int(),
+    lastIngestedAt: ts(),
+    operational: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -225,64 +288,18 @@ export const linkProbeMachineReports = defineLink({
   one: {
     object: objProbeMachine,
     metadata: {
-      apiName: "diskReports",
-      displayName: "diskReports",
-      pluralDisplayName: "diskReports",
+      apiName: "reports",
+      displayName: "reports",
+      pluralDisplayName: "reports",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDiskReport,
     metadata: {
-      apiName: "probeMachine",
-      displayName: "probeMachine",
-      pluralDisplayName: "probeMachine",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProbeMachineUsesAgent = defineLink({
-  apiName: "probeMachineUsesAgent",
-  one: {
-    object: objProbeMachine,
-    metadata: {
-      apiName: "launchAgents",
-      displayName: "launchAgents",
-      pluralDisplayName: "launchAgents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objLaunchAgentDefinition,
-    metadata: {
-      apiName: "probeMachines",
-      displayName: "probeMachines",
-      pluralDisplayName: "probeMachines",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProbeMachinePostsTo = defineLink({
-  apiName: "probeMachinePostsTo",
-  one: {
-    object: objProbeMachine,
-    metadata: {
-      apiName: "collectorEndpoints",
-      displayName: "collectorEndpoints",
-      pluralDisplayName: "collectorEndpoints",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCollectorEndpoint,
-    metadata: {
-      apiName: "probeMachines",
-      displayName: "probeMachines",
-      pluralDisplayName: "probeMachines",
+      apiName: "sourceMachine",
+      displayName: "sourceMachine",
+      pluralDisplayName: "sourceMachine",
       visibility: "NORMAL",
     },
   },
@@ -294,18 +311,18 @@ export const linkDiskReportViolatesPolicy = defineLink({
   one: {
     object: objDiskReport,
     metadata: {
-      apiName: "policyViolations",
-      displayName: "policyViolations",
-      pluralDisplayName: "policyViolations",
+      apiName: "violations",
+      displayName: "violations",
+      pluralDisplayName: "violations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPolicyViolation,
     metadata: {
-      apiName: "diskReport",
-      displayName: "diskReport",
-      pluralDisplayName: "diskReport",
+      apiName: "triggeringReport",
+      displayName: "triggeringReport",
+      pluralDisplayName: "triggeringReport",
       visibility: "NORMAL",
     },
   },
@@ -317,35 +334,127 @@ export const linkPolicyViolationOnMachine = defineLink({
   one: {
     object: objPolicyViolation,
     metadata: {
-      apiName: "probeMachines",
-      displayName: "probeMachines",
-      pluralDisplayName: "probeMachines",
+      apiName: "violations",
+      displayName: "violations",
+      pluralDisplayName: "violations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objProbeMachine,
     metadata: {
-      apiName: "policyViolations",
-      displayName: "policyViolations",
-      pluralDisplayName: "policyViolations",
+      apiName: "affectedMachine",
+      displayName: "affectedMachine",
+      pluralDisplayName: "affectedMachine",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkProbeMachineRunsAgent = defineLink({
+  apiName: "probeMachineRunsAgent",
+  one: {
+    object: objProbeMachine,
+    metadata: {
+      apiName: "agentDefinitions",
+      displayName: "agentDefinitions",
+      pluralDisplayName: "agentDefinitions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLaunchAgentDefinition,
+    metadata: {
+      apiName: "hostMachine",
+      displayName: "hostMachine",
+      pluralDisplayName: "hostMachine",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDiskReportIngestedVia = defineLink({
+  apiName: "diskReportIngestedVia",
+  one: {
+    object: objDiskReport,
+    metadata: {
+      apiName: "ingestedReports",
+      displayName: "ingestedReports",
+      pluralDisplayName: "ingestedReports",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCollectorEndpoint,
+    metadata: {
+      apiName: "ingestionEndpoint",
+      displayName: "ingestionEndpoint",
+      pluralDisplayName: "ingestionEndpoint",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "fleetDiskProbeToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "fleetDiskProbeGovernedRecords",
+      displayName: "fleetDiskProbeGovernedRecords",
+      pluralDisplayName: "fleetDiskProbeGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProbeMachine,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "fleetDiskProbeToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "fleetDiskProbeDomainItems",
+      displayName: "fleetDiskProbeDomainItems",
+      pluralDisplayName: "fleetDiskProbeDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProbeMachine,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterProbeMachine = defineCreateObjectAction({
   objectType: objProbeMachine,
   apiName: "register-probe-machine",
   displayName: "Register Probe Machine",
-  description: "Register a new macOS machine into the fleet disk probe ontology after install.sh completes.",
+  description: "Registers a new macOS machine into the fleet disk probe ontology, associating it with an Orca environment and collector endpoint.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     hostname: reqStr(),
-    lanAddress: reqStr(),
     orcaEnvironmentId: reqStr(),
+    collectorUrl: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,13 +467,13 @@ export const actionIngestDiskReport = defineCreateObjectAction({
   objectType: objDiskReport,
   apiName: "ingest-disk-report",
   displayName: "Ingest Disk Report",
-  description: "Record a new disk report received from a probe machine's POST to the collector.",
+  description: "Ingests a 4-field JSON disk report payload from a probe machine into the ontology, linking it to the source machine and collector endpoint.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    reportedAt: reqTs(),
     totalBytes: reqInt(),
     freeBytes: reqInt(),
-    usedPercent: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -374,16 +483,16 @@ export const actionIngestDiskReport = defineCreateObjectAction({
 });
 
 export const actionEvaluateDiskPolicy = defineCreateObjectAction({
-  objectType: objPolicyViolation,
+  objectType: objDiskPolicy,
   apiName: "evaluate-disk-policy",
   displayName: "Evaluate Disk Policy",
-  description: "Check a disk report against the active disk policy and create a violation if the free threshold is breached.",
+  description: "Evaluates the latest disk reports against the configured policy threshold and flags any breaches as violations.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    detectedAt: reqTs(),
-    freePercentAtDetection: reqDbl(),
-    resolved: reqBool(),
+    policyName: reqStr(),
+    minFreePercent: reqDbl(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +505,13 @@ export const actionResolvePolicyViolation = defineCreateObjectAction({
   objectType: objPolicyViolation,
   apiName: "resolve-policy-violation",
   displayName: "Resolve Policy Violation",
-  description: "Mark a policy violation as resolved after disk space has been reclaimed.",
+  description: "Marks a policy violation as resolved with optional resolution notes, recording the remediation outcome.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     detectedAt: reqTs(),
-    freePercentAtDetection: reqDbl(),
-    resolved: reqBool(),
+    observedFreePercent: reqDbl(),
+    thresholdPercent: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,11 +524,11 @@ export const actionDeactivateLaunchAgent = defineCreateObjectAction({
   objectType: objLaunchAgentDefinition,
   apiName: "deactivate-launch-agent",
   displayName: "Deactivate Launch Agent",
-  description: "Uninstall the LaunchAgent from a machine via uninstall.sh and mark the agent definition as inactive.",
+  description: "Deactivates the LaunchAgent definition for a probe machine, stopping periodic disk probe execution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    plistLabel: reqStr(),
+    label: reqStr(),
     startIntervalSeconds: reqInt(),
     runAtLoad: reqBool(),
     egressPermitted: reqBool(),

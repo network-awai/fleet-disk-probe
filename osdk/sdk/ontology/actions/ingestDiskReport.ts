@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestDiskReport {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,14 +47,20 @@ export namespace ingestDiskReport {
       nullable: false;
       type: 'integer';
     };
+    freePercent: {
+      displayName: 'FreePercent';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    probeScriptVersion: {
-      displayName: 'ProbeScriptVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -56,8 +68,14 @@ export namespace ingestDiskReport {
     reportedAt: {
       displayName: 'ReportedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     totalBytes: {
       displayName: 'TotalBytes';
@@ -71,11 +89,11 @@ export namespace ingestDiskReport {
       nullable: true;
       type: 'timestamp';
     };
-    usedPercent: {
-      displayName: 'UsedPercent';
+    usedBytes: {
+      displayName: 'UsedBytes';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'integer';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -86,9 +104,11 @@ export namespace ingestDiskReport {
   };
 
   /**
-   * Record a new disk report received from a probe machine's POST to the collector.
+   * Ingests a 4-field JSON disk report payload from a probe machine into the ontology, linking it to the source machine and collector endpoint.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,17 +119,21 @@ export namespace ingestDiskReport {
 
     readonly freeBytes: ActionParam.PrimitiveType<'integer'>;
 
+    readonly freePercent?: ActionParam.PrimitiveType<'double'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly probeScriptVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reportedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly reportedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly usedPercent: ActionParam.PrimitiveType<'double'>;
+    readonly usedBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +141,7 @@ export namespace ingestDiskReport {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new disk report received from a probe machine's POST to the collector.
+     * Ingests a 4-field JSON disk report payload from a probe machine into the ontology, linking it to the source machine and collector endpoint.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestDiskReport.Params,
@@ -132,29 +156,32 @@ export namespace ingestDiskReport {
 }
 
 /**
- * Record a new disk report received from a probe machine's POST to the collector.
+ * Ingests a 4-field JSON disk report payload from a probe machine into the ontology, linking it to the source machine and collector endpoint.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"integer">} freeBytes
+ * @param {ActionParam.PrimitiveType<"double">} [freePercent]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [probeScriptVersion]
- * @param {ActionParam.PrimitiveType<"timestamp">} [reportedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} reportedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} totalBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"double">} usedPercent
+ * @param {ActionParam.PrimitiveType<"integer">} [usedBytes]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestDiskReport extends ActionDefinition<ingestDiskReport.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestDiskReport';
-    description: "Record a new disk report received from a probe machine's POST to the collector.";
+    description: 'Ingests a 4-field JSON disk report payload from a probe machine into the ontology, linking it to the source machine and collector endpoint.';
     displayName: 'Ingest Disk Report';
     modifiedEntities: {
       DiskReport: {

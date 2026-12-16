@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateLaunchAgent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,16 +47,28 @@ export namespace deactivateLaunchAgent {
       nullable: false;
       type: 'string';
     };
-    installedAt: {
-      displayName: 'InstalledAt';
+    label: {
+      displayName: 'Label';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    loadedAt: {
+      displayName: 'LoadedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    plistLabel: {
-      displayName: 'PlistLabel';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     runAtLoad: {
@@ -86,9 +104,11 @@ export namespace deactivateLaunchAgent {
   };
 
   /**
-   * Uninstall the LaunchAgent from a machine via uninstall.sh and mark the agent definition as inactive.
+   * Deactivates the LaunchAgent definition for a probe machine, stopping periodic disk probe execution.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,9 +119,13 @@ export namespace deactivateLaunchAgent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly installedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly label: ActionParam.PrimitiveType<'string'>;
 
-    readonly plistLabel: ActionParam.PrimitiveType<'string'>;
+    readonly loadedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runAtLoad: ActionParam.PrimitiveType<'boolean'>;
 
@@ -117,7 +141,7 @@ export namespace deactivateLaunchAgent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Uninstall the LaunchAgent from a machine via uninstall.sh and mark the agent definition as inactive.
+     * Deactivates the LaunchAgent definition for a probe machine, stopping periodic disk probe execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateLaunchAgent.Params,
@@ -132,19 +156,22 @@ export namespace deactivateLaunchAgent {
 }
 
 /**
- * Uninstall the LaunchAgent from a machine via uninstall.sh and mark the agent definition as inactive.
+ * Deactivates the LaunchAgent definition for a probe machine, stopping periodic disk probe execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [installedAt]
- * @param {ActionParam.PrimitiveType<"string">} plistLabel
+ * @param {ActionParam.PrimitiveType<"string">} label
+ * @param {ActionParam.PrimitiveType<"timestamp">} [loadedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"boolean">} runAtLoad
  * @param {ActionParam.PrimitiveType<"string">} [scriptPath]
  * @param {ActionParam.PrimitiveType<"integer">} startIntervalSeconds
@@ -154,7 +181,7 @@ export namespace deactivateLaunchAgent {
 export interface deactivateLaunchAgent extends ActionDefinition<deactivateLaunchAgent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateLaunchAgent';
-    description: 'Uninstall the LaunchAgent from a machine via uninstall.sh and mark the agent definition as inactive.';
+    description: 'Deactivates the LaunchAgent definition for a probe machine, stopping periodic disk probe execution.';
     displayName: 'Deactivate Launch Agent';
     modifiedEntities: {
       LaunchAgentDefinition: {

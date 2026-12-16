@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProbeMachine } from './ProbeMachine.js';
 import type { PolicyViolation } from './PolicyViolation.js';
+import type { CollectorEndpoint } from './CollectorEndpoint.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +19,35 @@ import type {
 
 export namespace DiskReport {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'freeBytes'
+    | 'freePercent'
     | 'governanceStatus'
-    | 'probeScriptVersion'
+    | 'ontologyVerificationState'
     | 'reportedAt'
+    | 'repositoryAnchorId'
     | 'totalBytes'
     | 'updatedAt'
-    | 'usedPercent'
+    | 'usedBytes'
     | 'validationDigest';
 
   export interface Links {
-    readonly policyViolations: PolicyViolation.ObjectSet;
-    readonly probeMachine: $SingleLinkAccessor<ProbeMachine>;
+    readonly ingestedReports: CollectorEndpoint.ObjectSet;
+    readonly sourceMachine: $SingleLinkAccessor<ProbeMachine>;
+    readonly violations: PolicyViolation.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,21 +81,33 @@ export namespace DiskReport {
     /**
      *   property status: active
      *
+     *   display name: 'FreePercent'
+     */
+    readonly freePercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProbeScriptVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly probeScriptVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ReportedAt'
      */
     readonly reportedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,9 +123,9 @@ export namespace DiskReport {
     /**
      *   property status: active
      *
-     *   display name: 'UsedPercent'
+     *   display name: 'UsedBytes'
      */
-    readonly usedPercent: $PropType['double'] | undefined;
+    readonly usedBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface DiskReport extends $ObjectTypeDefinition {
     strictProps: DiskReport.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DiskReport';
-    description: 'A single 4-field JSON payload pushed by disk_probe.sh to the collector.';
+    description: 'A single disk-space telemetry payload ingested from a probe machine, containing free-space metrics for /System/Volumes/Data.';
     displayName: 'Disk Report';
     icon: {
       type: 'blueprint';
@@ -148,19 +171,26 @@ export interface DiskReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      policyViolations: $ObjectMetadata.Link<PolicyViolation, true>;
-      probeMachine: $ObjectMetadata.Link<ProbeMachine, false>;
+      ingestedReports: $ObjectMetadata.Link<CollectorEndpoint, true>;
+      sourceMachine: $ObjectMetadata.Link<ProbeMachine, false>;
+      violations: $ObjectMetadata.Link<PolicyViolation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,21 +224,33 @@ export interface DiskReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FreePercent'
+       */
+      freePercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProbeScriptVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      probeScriptVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ReportedAt'
        */
       reportedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,9 +266,9 @@ export interface DiskReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'UsedPercent'
+       *   display name: 'UsedBytes'
        */
-      usedPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      usedBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

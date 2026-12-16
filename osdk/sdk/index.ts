@@ -14,7 +14,9 @@ export {
   CollectorEndpoint,
   DiskPolicy,
   DiskReport,
+  RepositoryAnchor,
   LaunchAgentDefinition,
+  SekaiShushuDomain,
   PolicyViolation,
   ProbeMachine,
 } from './ontology/objects.js';

@@ -17,6 +17,18 @@ export namespace registerProbeMachine {
       nullable: true;
       type: 'boolean';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    collectorUrl: {
+      displayName: 'CollectorUrl';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,22 +65,28 @@ export namespace registerProbeMachine {
       nullable: false;
       type: 'string';
     };
-    lanAddress: {
-      displayName: 'LanAddress';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     lastReportedAt: {
       displayName: 'LastReportedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     orcaEnvironmentId: {
       displayName: 'OrcaEnvironmentId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +104,14 @@ export namespace registerProbeMachine {
   };
 
   /**
-   * Register a new macOS machine into the fleet disk probe ontology after install.sh completes.
+   * Registers a new macOS machine into the fleet disk probe ontology, associating it with an Orca environment and collector endpoint.
    */
   export interface Params {
     readonly agentActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly collectorUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +125,13 @@ export namespace registerProbeMachine {
 
     readonly hostname: ActionParam.PrimitiveType<'string'>;
 
-    readonly lanAddress: ActionParam.PrimitiveType<'string'>;
-
     readonly lastReportedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly orcaEnvironmentId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerProbeMachine {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new macOS machine into the fleet disk probe ontology after install.sh completes.
+     * Registers a new macOS machine into the fleet disk probe ontology, associating it with an Orca environment and collector endpoint.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerProbeMachine.Params,
@@ -132,29 +156,32 @@ export namespace registerProbeMachine {
 }
 
 /**
- * Register a new macOS machine into the fleet disk probe ontology after install.sh completes.
+ * Registers a new macOS machine into the fleet disk probe ontology, associating it with an Orca environment and collector endpoint.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"boolean">} [agentActive]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} collectorUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} hostname
- * @param {ActionParam.PrimitiveType<"string">} lanAddress
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastReportedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} orcaEnvironmentId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerProbeMachine extends ActionDefinition<registerProbeMachine.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerProbeMachine';
-    description: 'Register a new macOS machine into the fleet disk probe ontology after install.sh completes.';
+    description: 'Registers a new macOS machine into the fleet disk probe ontology, associating it with an Orca environment and collector endpoint.';
     displayName: 'Register Probe Machine';
     modifiedEntities: {
       ProbeMachine: {

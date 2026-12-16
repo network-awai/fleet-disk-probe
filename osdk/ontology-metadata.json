@@ -2,7 +2,7 @@
   "actionTypes": {
     "deactivate-launch-agent": {
       "apiName": "deactivate-launch-agent",
-      "description": "Uninstall the LaunchAgent from a machine via uninstall.sh and mark the agent definition as inactive.",
+      "description": "Deactivates the LaunchAgent definition for a probe machine, stopping periodic disk probe execution.",
       "displayName": "Deactivate Launch Agent",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,22 +109,40 @@
             }
           }
         },
-        "installedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "InstalledAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "plistLabel": {
+        "label": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlistLabel",
+          "displayName": "Label",
           "required": true,
+          "typeClasses": []
+        },
+        "loadedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LoadedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "runAtLoad": {
@@ -169,30 +196,30 @@
     },
     "evaluate-disk-policy": {
       "apiName": "evaluate-disk-policy",
-      "description": "Check a disk report against the active disk policy and create a violation if the free threshold is breached.",
+      "description": "Evaluates the latest disk reports against the configured policy threshold and flags any breaches as violations.",
       "displayName": "Evaluate Disk Policy",
       "operations": [
         {
-          "objectTypeApiName": "PolicyViolation",
+          "objectTypeApiName": "DiskPolicy",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "detectedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DetectedAt",
           "required": true,
           "typeClasses": []
         },
@@ -241,15 +268,6 @@
             }
           }
         },
-        "freePercentAtDetection": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "FreePercentAtDetection",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -285,22 +303,49 @@
             }
           }
         },
-        "resolved": {
+        "minFreePercent": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "Resolved",
+          "displayName": "MinFreePercent",
           "required": true,
           "typeClasses": []
         },
-        "severity": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Severity",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "policyName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PolicyName",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +372,7 @@
     },
     "ingest-disk-report": {
       "apiName": "ingest-disk-report",
-      "description": "Record a new disk report received from a probe machine's POST to the collector.",
+      "description": "Ingests a 4-field JSON disk report payload from a probe machine into the ontology, linking it to the source machine and collector endpoint.",
       "displayName": "Ingest Disk Report",
       "operations": [
         {
@@ -336,6 +381,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -399,6 +453,15 @@
           "required": true,
           "typeClasses": []
         },
+        "freePercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "FreePercent",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -434,12 +497,12 @@
             }
           }
         },
-        "probeScriptVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProbeScriptVersion",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -449,6 +512,15 @@
           },
           "description": "",
           "displayName": "ReportedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -470,13 +542,13 @@
           "required": false,
           "typeClasses": []
         },
-        "usedPercent": {
+        "usedBytes": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "UsedPercent",
-          "required": true,
+          "displayName": "UsedBytes",
+          "required": false,
           "typeClasses": []
         },
         "validationDigest": {
@@ -494,7 +566,7 @@
     },
     "register-probe-machine": {
       "apiName": "register-probe-machine",
-      "description": "Register a new macOS machine into the fleet disk probe ontology after install.sh completes.",
+      "description": "Registers a new macOS machine into the fleet disk probe ontology, associating it with an Orca environment and collector endpoint.",
       "displayName": "Register Probe Machine",
       "operations": [
         {
@@ -510,6 +582,24 @@
           "description": "",
           "displayName": "AgentActive",
           "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "collectorUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CollectorUrl",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -610,21 +700,21 @@
           "required": true,
           "typeClasses": []
         },
-        "lanAddress": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LanAddress",
-          "required": true,
-          "typeClasses": []
-        },
         "lastReportedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "LastReportedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -635,6 +725,15 @@
           "description": "",
           "displayName": "OrcaEnvironmentId",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -661,7 +760,7 @@
     },
     "resolve-policy-violation": {
       "apiName": "resolve-policy-violation",
-      "description": "Mark a policy violation as resolved after disk space has been reclaimed.",
+      "description": "Marks a policy violation as resolved with optional resolution notes, recording the remediation outcome.",
       "displayName": "Resolve Policy Violation",
       "operations": [
         {
@@ -670,6 +769,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -733,15 +841,6 @@
             }
           }
         },
-        "freePercentAtDetection": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "FreePercentAtDetection",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -777,22 +876,58 @@
             }
           }
         },
+        "observedFreePercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ObservedFreePercent",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolutionNotes": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResolutionNotes",
+          "required": false,
+          "typeClasses": []
+        },
         "resolved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "Resolved",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "severity": {
+        "thresholdPercent": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "Severity",
-          "required": false,
+          "displayName": "ThresholdPercent",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -820,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/fleet-disk-probe under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CollectorEndpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -939,12 +1066,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "probeMachines",
+          "apiName": "ingestionEndpoint",
           "cardinality": "ONE",
-          "displayName": "probeMachines",
+          "displayName": "ingestionEndpoint",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProbeMachine.probe-machine-posts-to.CollectorEndpoint",
-          "objectTypeApiName": "ProbeMachine",
+          "linkTypeRid": "ri.DiskReport.disk-report-ingested-via.CollectorEndpoint",
+          "objectTypeApiName": "DiskReport",
           "status": "ACTIVE"
         }
       ],
@@ -952,7 +1079,7 @@
         "aliases": [],
         "apiName": "CollectorEndpoint",
         "datasources": [],
-        "description": "A LAN-reachable HTTP endpoint that receives disk probe POST requests.",
+        "description": "A LAN collector endpoint that receives disk report POST requests from probe machines.",
         "displayName": "Collector Endpoint",
         "icon": {
           "color": "#2D72D2",
@@ -962,6 +1089,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CollectorEndpoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1034,36 +1173,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReachable": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsReachable",
-            "rid": "ri.CollectorEndpoint.isReachable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastSeenAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastSeenAt",
-            "rid": "ri.CollectorEndpoint.lastSeenAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "port": {
+          "ingestedCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "Port",
-            "rid": "ri.CollectorEndpoint.port",
+            "displayName": "IngestedCount",
+            "rid": "ri.CollectorEndpoint.ingestedCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastIngestedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastIngestedAt",
+            "rid": "ri.CollectorEndpoint.lastIngestedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CollectorEndpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "operational": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Operational",
+            "rid": "ri.CollectorEndpoint.operational",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CollectorEndpoint.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1104,7 +1267,7 @@
     "DiskPolicy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1116,7 +1279,7 @@
         "aliases": [],
         "apiName": "DiskPolicy",
         "datasources": [],
-        "description": "A fleet-wide rule enforcing minimum free disk space.",
+        "description": "A governance policy defining the minimum acceptable free-space threshold and enforcement mode for the fleet.",
         "displayName": "Disk Policy",
         "icon": {
           "color": "#2D72D2",
@@ -1126,6 +1289,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DiskPolicy.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1144,18 +1319,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.DiskPolicy.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "enforced": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Enforced",
-            "rid": "ri.DiskPolicy.enforced",
             "status": {
               "type": "active"
             },
@@ -1210,12 +1373,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DiskPolicy.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "policyName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "PolicyName",
             "rid": "ri.DiskPolicy.policyName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DiskPolicy.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.DiskPolicy.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1256,7 +1455,7 @@
     "DiskReport": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1265,20 +1464,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "probeMachine",
+          "apiName": "sourceMachine",
           "cardinality": "ONE",
-          "displayName": "probeMachine",
+          "displayName": "sourceMachine",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.ProbeMachine.probe-machine-reports.DiskReport",
           "objectTypeApiName": "ProbeMachine",
           "status": "ACTIVE"
         },
         {
-          "apiName": "policyViolations",
+          "apiName": "violations",
           "cardinality": "MANY",
-          "displayName": "policyViolations",
+          "displayName": "violations",
           "linkTypeRid": "ri.DiskReport.disk-report-violates-policy.PolicyViolation",
           "objectTypeApiName": "PolicyViolation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "ingestedReports",
+          "cardinality": "MANY",
+          "displayName": "ingestedReports",
+          "linkTypeRid": "ri.DiskReport.disk-report-ingested-via.CollectorEndpoint",
+          "objectTypeApiName": "CollectorEndpoint",
           "status": "ACTIVE"
         }
       ],
@@ -1286,7 +1493,7 @@
         "aliases": [],
         "apiName": "DiskReport",
         "datasources": [],
-        "description": "A single 4-field JSON payload pushed by disk_probe.sh to the collector.",
+        "description": "A single disk-space telemetry payload ingested from a probe machine, containing free-space metrics for /System/Volumes/Data.",
         "displayName": "Disk Report",
         "icon": {
           "color": "#2D72D2",
@@ -1296,6 +1503,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DiskReport.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1356,6 +1575,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "freePercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "FreePercent",
+            "rid": "ri.DiskReport.freePercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1368,12 +1599,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "probeScriptVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProbeScriptVersion",
-            "rid": "ri.DiskReport.probeScriptVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DiskReport.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1386,6 +1617,18 @@
             },
             "displayName": "ReportedAt",
             "rid": "ri.DiskReport.reportedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DiskReport.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1416,12 +1659,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "usedPercent": {
+          "usedBytes": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
-            "displayName": "UsedPercent",
-            "rid": "ri.DiskReport.usedPercent",
+            "displayName": "UsedBytes",
+            "rid": "ri.DiskReport.usedBytes",
             "status": {
               "type": "active"
             },
@@ -1450,7 +1693,7 @@
     "LaunchAgentDefinition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1459,11 +1702,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "probeMachines",
+          "apiName": "hostMachine",
           "cardinality": "ONE",
-          "displayName": "probeMachines",
+          "displayName": "hostMachine",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProbeMachine.probe-machine-uses-agent.LaunchAgentDefinition",
+          "linkTypeRid": "ri.ProbeMachine.probe-machine-runs-agent.LaunchAgentDefinition",
           "objectTypeApiName": "ProbeMachine",
           "status": "ACTIVE"
         }
@@ -1472,7 +1715,7 @@
         "aliases": [],
         "apiName": "LaunchAgentDefinition",
         "datasources": [],
-        "description": "The plist configuration that schedules disk_probe.sh via macOS launchd.",
+        "description": "The macOS LaunchAgent plist definition that schedules periodic disk probe execution on a probe machine.",
         "displayName": "Launch Agent Definition",
         "icon": {
           "color": "#2D72D2",
@@ -1482,6 +1725,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LaunchAgentDefinition.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1542,24 +1797,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "installedAt": {
+          "label": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "InstalledAt",
-            "rid": "ri.LaunchAgentDefinition.installedAt",
+            "displayName": "Label",
+            "rid": "ri.LaunchAgentDefinition.label",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "plistLabel": {
+          "loadedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LoadedAt",
+            "rid": "ri.LaunchAgentDefinition.loadedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlistLabel",
-            "rid": "ri.LaunchAgentDefinition.plistLabel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LaunchAgentDefinition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LaunchAgentDefinition.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1636,7 +1915,7 @@
     "PolicyViolation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1645,18 +1924,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "diskReport",
+          "apiName": "triggeringReport",
           "cardinality": "ONE",
-          "displayName": "diskReport",
+          "displayName": "triggeringReport",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.DiskReport.disk-report-violates-policy.PolicyViolation",
           "objectTypeApiName": "DiskReport",
           "status": "ACTIVE"
         },
         {
-          "apiName": "probeMachines",
+          "apiName": "violations",
           "cardinality": "MANY",
-          "displayName": "probeMachines",
+          "displayName": "violations",
           "linkTypeRid": "ri.PolicyViolation.policy-violation-on-machine.ProbeMachine",
           "objectTypeApiName": "ProbeMachine",
           "status": "ACTIVE"
@@ -1666,7 +1945,7 @@
         "aliases": [],
         "apiName": "PolicyViolation",
         "datasources": [],
-        "description": "A record indicating a machine breached the minimum free disk policy.",
+        "description": "A recorded violation event when a probe machine's disk report falls below the configured policy threshold.",
         "displayName": "Policy Violation",
         "icon": {
           "color": "#2D72D2",
@@ -1676,6 +1955,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PolicyViolation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1736,24 +2027,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "freePercentAtDetection": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "FreePercentAtDetection",
-            "rid": "ri.PolicyViolation.freePercentAtDetection",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.PolicyViolation.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observedFreePercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ObservedFreePercent",
+            "rid": "ri.PolicyViolation.observedFreePercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PolicyViolation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PolicyViolation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolutionNotes": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ResolutionNotes",
+            "rid": "ri.PolicyViolation.resolutionNotes",
             "status": {
               "type": "active"
             },
@@ -1772,12 +2099,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "severity": {
+          "thresholdPercent": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "Severity",
-            "rid": "ri.PolicyViolation.severity",
+            "displayName": "ThresholdPercent",
+            "rid": "ri.PolicyViolation.thresholdPercent",
             "status": {
               "type": "active"
             },
@@ -1818,7 +2145,7 @@
     "ProbeMachine": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1827,36 +2154,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "diskReports",
+          "apiName": "reports",
           "cardinality": "MANY",
-          "displayName": "diskReports",
+          "displayName": "reports",
           "linkTypeRid": "ri.ProbeMachine.probe-machine-reports.DiskReport",
           "objectTypeApiName": "DiskReport",
           "status": "ACTIVE"
         },
         {
-          "apiName": "launchAgents",
+          "apiName": "affectedMachine",
+          "cardinality": "ONE",
+          "displayName": "affectedMachine",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PolicyViolation.policy-violation-on-machine.ProbeMachine",
+          "objectTypeApiName": "PolicyViolation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "agentDefinitions",
           "cardinality": "MANY",
-          "displayName": "launchAgents",
-          "linkTypeRid": "ri.ProbeMachine.probe-machine-uses-agent.LaunchAgentDefinition",
+          "displayName": "agentDefinitions",
+          "linkTypeRid": "ri.ProbeMachine.probe-machine-runs-agent.LaunchAgentDefinition",
           "objectTypeApiName": "LaunchAgentDefinition",
           "status": "ACTIVE"
         },
         {
-          "apiName": "collectorEndpoints",
-          "cardinality": "MANY",
-          "displayName": "collectorEndpoints",
-          "linkTypeRid": "ri.ProbeMachine.probe-machine-posts-to.CollectorEndpoint",
-          "objectTypeApiName": "CollectorEndpoint",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.fleet-disk-probe-to-repository-anchor.ProbeMachine",
+          "objectTypeApiName": "gov.RepositoryAnchor",
           "status": "ACTIVE"
         },
         {
-          "apiName": "policyViolations",
+          "apiName": "canonicalDomain",
           "cardinality": "ONE",
-          "displayName": "policyViolations",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PolicyViolation.policy-violation-on-machine.ProbeMachine",
-          "objectTypeApiName": "PolicyViolation",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.fleet-disk-probe-to-canonical-parent.ProbeMachine",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1864,7 +2201,7 @@
         "aliases": [],
         "apiName": "ProbeMachine",
         "datasources": [],
-        "description": "A macOS host running the fleet-disk-probe LaunchAgent that reports disk usage.",
+        "description": "A macOS machine registered with the fleet disk probe collector, running the LaunchAgent that reports disk usage every 30 minutes.",
         "displayName": "Probe Machine",
         "icon": {
           "color": "#2D72D2",
@@ -1880,6 +2217,30 @@
             },
             "displayName": "AgentActive",
             "rid": "ri.ProbeMachine.agentActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProbeMachine.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "collectorUrl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CollectorUrl",
+            "rid": "ri.ProbeMachine.collectorUrl",
             "status": {
               "type": "active"
             },
@@ -1958,18 +2319,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lanAddress": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LanAddress",
-            "rid": "ri.ProbeMachine.lanAddress",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastReportedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1982,12 +2331,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProbeMachine.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "orcaEnvironmentId": {
             "dataType": {
               "type": "string"
             },
             "displayName": "OrcaEnvironmentId",
             "rid": "ri.ProbeMachine.orcaEnvironmentId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProbeMachine.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2024,54 +2397,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "fleetDiskProbeGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "fleetDiskProbeGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.fleet-disk-probe-to-repository-anchor.ProbeMachine",
+          "objectTypeApiName": "ProbeMachine",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "fleetDiskProbeDomainItems",
+          "cardinality": "MANY",
+          "displayName": "fleetDiskProbeDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.fleet-disk-probe-to-canonical-parent.ProbeMachine",
+          "objectTypeApiName": "ProbeMachine",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiFleetDiskProbe",
-    "description": "Ontology for local disk-space telemetry agents that report free space on macOS machines to a LAN collector every 30 minutes.",
+    "description": "Ontology for LAN-local disk-space telemetry collection, policy enforcement, and violation resolution across a fleet of macOS machines managed via Orca environments.",
     "displayName": "Fleet Disk Probe",
     "rid": "ri.ontology.main.ontology.network-awai-fleet-disk-probe-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

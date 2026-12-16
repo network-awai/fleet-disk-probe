@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProbeMachine } from './ProbeMachine.js';
+import type { DiskReport } from './DiskReport.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,32 @@ import type {
 
 export namespace CollectorEndpoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointUrl'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReachable'
-    | 'lastSeenAt'
-    | 'port'
+    | 'ingestedCount'
+    | 'lastIngestedAt'
+    | 'ontologyVerificationState'
+    | 'operational'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly probeMachines: $SingleLinkAccessor<ProbeMachine>;
+    readonly ingestionEndpoint: $SingleLinkAccessor<DiskReport>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +82,33 @@ export namespace CollectorEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'IsReachable'
+     *   display name: 'IngestedCount'
      */
-    readonly isReachable: $PropType['boolean'] | undefined;
+    readonly ingestedCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'LastIngestedAt'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly lastIngestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Port'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly port: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Operational'
+     */
+    readonly operational: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface CollectorEndpoint extends $ObjectTypeDefinition {
     strictProps: CollectorEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CollectorEndpoint';
-    description: 'A LAN-reachable HTTP endpoint that receives disk probe POST requests.';
+    description: 'A LAN collector endpoint that receives disk report POST requests from probe machines.';
     displayName: 'Collector Endpoint';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface CollectorEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      probeMachines: $ObjectMetadata.Link<ProbeMachine, false>;
+      ingestionEndpoint: $ObjectMetadata.Link<DiskReport, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +217,33 @@ export interface CollectorEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReachable'
+       *   display name: 'IngestedCount'
        */
-      isReachable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestedCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'LastIngestedAt'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastIngestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Port'
+       *   display name: 'OntologyVerificationState'
        */
-      port: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Operational'
+       */
+      operational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
