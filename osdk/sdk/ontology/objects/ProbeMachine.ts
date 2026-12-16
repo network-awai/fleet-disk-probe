@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DiskReport } from './DiskReport.js';
-import type { LaunchAgentDefinition } from './LaunchAgentDefinition.js';
-import type { CollectorEndpoint } from './CollectorEndpoint.js';
 import type { PolicyViolation } from './PolicyViolation.js';
+import type { LaunchAgentDefinition } from './LaunchAgentDefinition.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -21,23 +22,27 @@ import type {
 export namespace ProbeMachine {
   export type PropertyKeys =
     | 'agentActive'
+    | 'canonicalTargetId'
+    | 'collectorUrl'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'hostname'
-    | 'lanAddress'
     | 'lastReportedAt'
+    | 'ontologyVerificationState'
     | 'orcaEnvironmentId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly collectorEndpoints: CollectorEndpoint.ObjectSet;
-    readonly diskReports: DiskReport.ObjectSet;
-    readonly launchAgents: LaunchAgentDefinition.ObjectSet;
-    readonly policyViolations: $SingleLinkAccessor<PolicyViolation>;
+    readonly affectedMachine: $SingleLinkAccessor<PolicyViolation>;
+    readonly agentDefinitions: LaunchAgentDefinition.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly reports: DiskReport.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -47,6 +52,18 @@ export namespace ProbeMachine {
      *   display name: 'AgentActive'
      */
     readonly agentActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CollectorUrl'
+     */
+    readonly collectorUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,21 +103,27 @@ export namespace ProbeMachine {
     /**
      *   property status: active
      *
-     *   display name: 'LanAddress'
-     */
-    readonly lanAddress: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastReportedAt'
      */
     readonly lastReportedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OrcaEnvironmentId'
      */
     readonly orcaEnvironmentId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +166,7 @@ export interface ProbeMachine extends $ObjectTypeDefinition {
     strictProps: ProbeMachine.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProbeMachine';
-    description: 'A macOS host running the fleet-disk-probe LaunchAgent that reports disk usage.';
+    description: 'A macOS machine registered with the fleet disk probe collector, running the LaunchAgent that reports disk usage every 30 minutes.';
     displayName: 'Probe Machine';
     icon: {
       type: 'blueprint';
@@ -152,16 +175,17 @@ export interface ProbeMachine extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      collectorEndpoints: $ObjectMetadata.Link<CollectorEndpoint, true>;
-      diskReports: $ObjectMetadata.Link<DiskReport, true>;
-      launchAgents: $ObjectMetadata.Link<LaunchAgentDefinition, true>;
-      policyViolations: $ObjectMetadata.Link<PolicyViolation, false>;
+      affectedMachine: $ObjectMetadata.Link<PolicyViolation, false>;
+      agentDefinitions: $ObjectMetadata.Link<LaunchAgentDefinition, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      reports: $ObjectMetadata.Link<DiskReport, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,6 +197,18 @@ export interface ProbeMachine extends $ObjectTypeDefinition {
        *   display name: 'AgentActive'
        */
       agentActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CollectorUrl'
+       */
+      collectorUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,21 +248,27 @@ export interface ProbeMachine extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LanAddress'
-       */
-      lanAddress: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastReportedAt'
        */
       lastReportedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OrcaEnvironmentId'
        */
       orcaEnvironmentId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -18,24 +18,34 @@ import type {
 
 export namespace PolicyViolation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'detectedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'freePercentAtDetection'
     | 'governanceStatus'
+    | 'observedFreePercent'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolutionNotes'
     | 'resolved'
-    | 'severity'
+    | 'thresholdPercent'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly diskReport: $SingleLinkAccessor<DiskReport>;
-    readonly probeMachines: ProbeMachine.ObjectSet;
+    readonly triggeringReport: $SingleLinkAccessor<DiskReport>;
+    readonly violations: ProbeMachine.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +79,33 @@ export namespace PolicyViolation {
     /**
      *   property status: active
      *
-     *   display name: 'FreePercentAtDetection'
-     */
-    readonly freePercentAtDetection: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservedFreePercent'
+     */
+    readonly observedFreePercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolutionNotes'
+     */
+    readonly resolutionNotes: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +115,9 @@ export namespace PolicyViolation {
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'ThresholdPercent'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly thresholdPercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +160,7 @@ export interface PolicyViolation extends $ObjectTypeDefinition {
     strictProps: PolicyViolation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PolicyViolation';
-    description: 'A record indicating a machine breached the minimum free disk policy.';
+    description: "A recorded violation event when a probe machine's disk report falls below the configured policy threshold.";
     displayName: 'Policy Violation';
     icon: {
       type: 'blueprint';
@@ -141,19 +169,25 @@ export interface PolicyViolation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      diskReport: $ObjectMetadata.Link<DiskReport, false>;
-      probeMachines: $ObjectMetadata.Link<ProbeMachine, true>;
+      triggeringReport: $ObjectMetadata.Link<DiskReport, false>;
+      violations: $ObjectMetadata.Link<ProbeMachine, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,15 +221,33 @@ export interface PolicyViolation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FreePercentAtDetection'
-       */
-      freePercentAtDetection: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservedFreePercent'
+       */
+      observedFreePercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolutionNotes'
+       */
+      resolutionNotes: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +257,9 @@ export interface PolicyViolation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'ThresholdPercent'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      thresholdPercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateDiskPolicy {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    detectedAt: {
-      displayName: 'DetectedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -41,28 +41,40 @@ export namespace evaluateDiskPolicy {
       nullable: false;
       type: 'string';
     };
-    freePercentAtDetection: {
-      displayName: 'FreePercentAtDetection';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    resolved: {
-      displayName: 'Resolved';
+    minFreePercent: {
+      displayName: 'MinFreePercent';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'double';
     };
-    severity: {
-      displayName: 'Severity';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    policyName: {
+      displayName: 'PolicyName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +92,12 @@ export namespace evaluateDiskPolicy {
   };
 
   /**
-   * Check a disk report against the active disk policy and create a violation if the free threshold is breached.
+   * Evaluates the latest disk reports against the configured policy threshold and flags any breaches as violations.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,13 +105,17 @@ export namespace evaluateDiskPolicy {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly freePercentAtDetection: ActionParam.PrimitiveType<'double'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly resolved: ActionParam.PrimitiveType<'boolean'>;
+    readonly minFreePercent: ActionParam.PrimitiveType<'double'>;
 
-    readonly severity?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly policyName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace evaluateDiskPolicy {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Check a disk report against the active disk policy and create a violation if the free threshold is breached.
+     * Evaluates the latest disk reports against the configured policy threshold and flags any breaches as violations.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateDiskPolicy.Params,
@@ -124,31 +140,33 @@ export namespace evaluateDiskPolicy {
 }
 
 /**
- * Check a disk report against the active disk policy and create a violation if the free threshold is breached.
+ * Evaluates the latest disk reports against the configured policy threshold and flags any breaches as violations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} freePercentAtDetection
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} resolved
- * @param {ActionParam.PrimitiveType<"string">} [severity]
+ * @param {ActionParam.PrimitiveType<"double">} minFreePercent
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} policyName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateDiskPolicy extends ActionDefinition<evaluateDiskPolicy.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateDiskPolicy';
-    description: 'Check a disk report against the active disk policy and create a violation if the free threshold is breached.';
+    description: 'Evaluates the latest disk reports against the configured policy threshold and flags any breaches as violations.';
     displayName: 'Evaluate Disk Policy';
     modifiedEntities: {
-      PolicyViolation: {
+      DiskPolicy: {
         created: true;
         modified: false;
       };

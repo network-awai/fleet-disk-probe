@@ -17,13 +17,16 @@ import type {
 
 export namespace LaunchAgentDefinition {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'installedAt'
-    | 'plistLabel'
+    | 'label'
+    | 'loadedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'runAtLoad'
     | 'scriptPath'
     | 'startIntervalSeconds'
@@ -31,10 +34,16 @@ export namespace LaunchAgentDefinition {
     | 'validationDigest';
 
   export interface Links {
-    readonly probeMachines: $SingleLinkAccessor<ProbeMachine>;
+    readonly hostMachine: $SingleLinkAccessor<ProbeMachine>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +77,27 @@ export namespace LaunchAgentDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'InstalledAt'
+     *   display name: 'Label'
      */
-    readonly installedAt: $PropType['timestamp'] | undefined;
+    readonly label: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlistLabel'
+     *   display name: 'LoadedAt'
      */
-    readonly plistLabel: $PropType['string'] | undefined;
+    readonly loadedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface LaunchAgentDefinition extends $ObjectTypeDefinition {
     strictProps: LaunchAgentDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LaunchAgentDefinition';
-    description: 'The plist configuration that schedules disk_probe.sh via macOS launchd.';
+    description: 'The macOS LaunchAgent plist definition that schedules periodic disk probe execution on a probe machine.';
     displayName: 'Launch Agent Definition';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface LaunchAgentDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      probeMachines: $ObjectMetadata.Link<ProbeMachine, false>;
+      hostMachine: $ObjectMetadata.Link<ProbeMachine, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +218,27 @@ export interface LaunchAgentDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InstalledAt'
+       *   display name: 'Label'
        */
-      installedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      label: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlistLabel'
+       *   display name: 'LoadedAt'
        */
-      plistLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      loadedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
